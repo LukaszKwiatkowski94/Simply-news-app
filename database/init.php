@@ -16,7 +16,9 @@ declare(strict_types=1);
 // ============================================
 // SECURITY CHECK
 // ============================================
-$envFile = __DIR__ . '/../.env';
+$envFile = getenv('APP_ENV_FILE') ?: (is_readable('/run/simply-news.env')
+    ? '/run/simply-news.env'
+    : __DIR__ . '/../.env');
 if (!file_exists($envFile)) {
     die("Error: .env file not found at: " . $envFile . "\n");
 }
@@ -189,18 +191,9 @@ try {
     // ============================================
     echo "🎉 Database initialized successfully!\n\n";
 
-    if ($appEnv === 'docker') {
-        echo "📌 Docker Container Ready:\n";
-        echo "   - Open http://localhost:8080\n";
-        echo "   - Login with: admin / {$adminPassword}\n";
-        echo "   - ⚠️  Change password immediately!\n\n";
-    } else {
-        echo "🎯 Next steps:\n";
-        echo "   1. Start the web server: php -S localhost:8000 index.php\n";
-        echo "   2. Open http://localhost:8000 in your browser\n";
-        echo "   3. Login with: admin / {$adminPassword}\n";
-        echo "   4. Change password immediately!\n\n";
-    }
+    echo "🎯 Application Ready:\n";
+    echo "   - Login with: admin / {$adminPassword}\n";
+    echo "   - Change the default password immediately!\n\n";
 
     echo "✨ Done! Happy coding!\n";
 } catch (PDOException $e) {

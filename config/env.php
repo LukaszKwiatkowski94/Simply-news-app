@@ -7,7 +7,9 @@ try {
     if (class_exists($dotenvClass)) {
         $dotenvClass::createImmutable(__DIR__ . '/..')->safeLoad();
     } else {
-        $envFile = __DIR__ . '/../.env';
+        $envFile = getenv('APP_ENV_FILE') ?: (is_readable('/run/simply-news.env')
+            ? '/run/simply-news.env'
+            : __DIR__ . '/../.env');
         if (file_exists($envFile)) {
             $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
             foreach ($lines as $line) {
