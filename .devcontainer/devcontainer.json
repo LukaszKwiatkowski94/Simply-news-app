@@ -1,0 +1,15 @@
+{
+    "name": "Simply News App",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+    "appPort": "8080:80",
+    "mounts": [
+        "source=simply-news-mysql-data,target=/var/lib/mysql,type=volume"
+    ],
+    "remoteUser": "vscode",
+    "updateRemoteUserUID": true,
+    "overrideCommand": false,
+    "shutdownAction": "stopContainer"
+}
