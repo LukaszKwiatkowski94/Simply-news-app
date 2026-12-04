@@ -2,7 +2,7 @@
 
 > **A modern, framework-free PHP news portal** built with clean architecture, custom routing, and real-world functionality. Perfect for learning modern PHP development patterns or deploying as a lightweight news management system.
 
-[![PHP Version](https://img.shields.io/badge/PHP-8.1+-blue)](https://www.php.net/)
+[![PHP Version](https://img.shields.io/badge/PHP-8.6+-blue)](https://www.php.net/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-LukaszKwiatkowski94-lightgrey)](https://github.com/LukaszKwiatkowski94/Simply-news-app)
 
@@ -26,7 +26,7 @@ Whether you're a student learning PHP, a developer exploring framework-free arch
 - 🎨 **Responsive UI** - Modern, mobile-friendly design with vanilla CSS & JavaScript
 - 🛣️ **Custom Router** - Lightweight HTTP routing engine without framework overhead
 - 🗄️ **Database Abstraction** - Clean model layer with PDO for database operations
-- 🚀 **Docker Ready** - Easily deployable with Docker containers
+- 🚀 **Dev Container Ready** - PHP, Apache, and MySQL in one development container
 - 🔧 **Configuration Management** - Environment-based settings via `.env` file
 
 ---
@@ -59,9 +59,11 @@ Simply News App/
 │   ├── js/                    # Client-side scripts
 │   ├── img/                   # Images
 │   └── icon/                  # Icons & favicons
-├── 📄 docker-entrypoint.sh    # Docker startup script
-├── 📄 Dockerfile              # Docker image definition
-├── 📄 docker-compose.yml      # Multi-container setup
+├── 📁 .devcontainer/          # VS Code Dev Container and service configuration
+│   ├── Dockerfile             # PHP, Apache, and MySQL image
+│   ├── devcontainer.json      # VS Code Dev Container settings
+│   ├── entrypoint.sh          # Container startup
+│   └── supervisord.conf       # MySQL and Apache process management
 ├── 📄 index.php               # Application entry point
 └── 📄 .env                    # Environment variables
 ```
@@ -72,14 +74,14 @@ Simply News App/
 
 ### Prerequisites
 
-- PHP 8.1 or higher
+- PHP 8.6 or higher
 - MySQL 8.0 or higher
-- Docker & Docker Compose (for Docker deployment)
+- Docker Engine/Desktop and the VS Code Dev Containers extension
 - Git
 
 ### Installation & Setup
 
-#### Option 1: Using Docker (Recommended)
+#### Option 1: Using VS Code Dev Container (Recommended)
 
 1. **Clone the repository:**
 
@@ -94,35 +96,25 @@ Simply News App/
    cp example.env .env
    ```
 
-   Edit `.env` and set:
+   Change the development credentials in `.env` if needed:
 
    ```env
-   DB_HOST=mysql
+   DB_HOST=localhost
    DB_NAME=simplyNewsDB
-   DB_USER=root
-   DB_PASS=password
-   APP_ENV=docker
+   DB_USER=simplynews
+   DB_PASS=simplynews_dev_only
+   APP_ENV=development
    ADMIN_DEFAULT_PASSWORD=ChangeMe123!
    ```
 
-3. **Start Docker:**
+3. **Open the project in VS Code and choose `Dev Containers: Reopen in Container`.**
 
-   ```bash
-   docker-compose up -d
-   ```
-
-   The startup process handles everything automatically:
-
-   - MySQL container starts and waits for readiness
-   - Web container runs `docker-entrypoint.sh`
-   - `php database/init.php` creates database, tables, and admin user
-   - Apache starts and app is ready
+   The container starts MySQL and Apache, creates the application database account, then initializes the schema. MySQL data is kept in the named `simply-news-mysql-data` volume.
 
 4. **Access the application:**
    - **Web App:** http://localhost:8080
-   - **PHPMyAdmin:** http://localhost:8081
    - **Default login:** `admin` / `ChangeMe123!`
-   - **⚠️ Change password immediately!** (feature to be implemented)
+   - **⚠️ Change the default password immediately.**
 
 #### Option 2: Local Development (without Docker - with MySQL)
 
@@ -196,7 +188,7 @@ When you first start the application, a default admin user is automatically crea
    - Change it via user profile or database:
      ```bash
      php -r "echo password_hash('NewPassword', PASSWORD_DEFAULT);"
-     # Then update in database via PHPMyAdmin or MySQL CLI
+   # Then update in the database via the MySQL CLI
      ```
 
 2. **Creating Additional Admin Users**
@@ -218,73 +210,15 @@ When you first start the application, a default admin user is automatically crea
 
 ---
 
-## 🐳 Docker Deployment
+## 🐳 Dev Container
 
-### Using Docker Compose
+The VS Code Dev Container runs PHP 8.6/Apache and MySQL 8.0 in one container. Docker remains the container runtime; the old multi-service Compose workflow is retired.
 
-The easiest way to run the entire application stack (Web + MySQL + PHPMyAdmin):
+1. Copy `example.env` to `.env` and set your development passwords.
+2. In VS Code, run `Dev Containers: Reopen in Container`.
+3. Open http://localhost:8080. MySQL is initialized automatically and stored in the `simply-news-mysql-data` volume.
 
-1. **Configure `.env` file:**
-
-   ```bash
-   cp example.env .env
-   ```
-
-   Edit `.env`:
-
-   ```env
-   DB_HOST=mysql
-   DB_NAME=simplyNewsDB
-   DB_USER=root
-   DB_PASS=password
-   APP_ENV=docker
-   ADMIN_DEFAULT_PASSWORD=ChangeMe123!
-   ```
-
-2. **Start all services:**
-
-   ```bash
-   docker-compose up -d
-   ```
-
-   **What happens on startup:**
-
-   - MySQL container initializes
-   - Web container runs `docker-entrypoint.sh`:
-     - Waits for MySQL health check
-     - Executes `php database/init.php`
-     - Creates database and tables
-     - Seeds admin user with `ADMIN_DEFAULT_PASSWORD`
-     - Starts Apache
-
-3. **Access the application:**
-
-   - **Simply News App:** http://localhost:8080
-   - **PHPMyAdmin:** http://localhost:8081
-   - **MySQL:** localhost:3306
-   - **Default login:** `admin` / `ChangeMe123!`
-
-4. **View initialization logs:**
-
-   ```bash
-   docker-compose logs web
-   ```
-
-   Look for "🚀 Simply News App - Database Initialization" section.
-
-5. **Stop services:**
-
-   ```bash
-   docker-compose down
-   ```
-
-6. **Rebuild after changes:**
-
-   ```bash
-   docker-compose up -d --build
-   ```
-
-See [DOCKER.md](DOCKER.md) for more detailed Docker documentation and commands.
+See [DEVCONTAINER.md](DEVCONTAINER.md) for database backup and migration guidance.
 
 ## 🔧 Configuration
 
@@ -295,7 +229,7 @@ All sensitive configuration is managed through environment variables in the `.en
 DB_HOST=localhost
 DB_PORT=3306
 DB_NAME=simplyNewsDB
-DB_USER=root
+DB_USER=simplynews
 DB_PASS=your_password
 
 # Application Settings
@@ -311,12 +245,12 @@ ADMIN_DEFAULT_PASSWORD=ChangeMe123!
 
 | Technology             | Purpose                | Why It's Great                                      |
 | ---------------------- | ---------------------- | --------------------------------------------------- |
-| **PHP 8.1+**           | Backend logic          | Type hints, match expressions, nullsafe operators   |
+| **PHP 8.6+**           | Backend logic          | Type hints, match expressions, nullsafe operators   |
 | **MySQL/MariaDB**      | Data persistence       | Reliable, scalable database                         |
 | **PDO**                | Database abstraction   | Secure, parameterized queries prevent SQL injection |
 | **Vanilla JavaScript** | Frontend interactivity | No heavy dependencies, lightweight                  |
 | **CSS3**               | Styling                | Modern, responsive design                           |
-| **Docker**             | Containerization       | Consistent development & production environments    |
+| **Dev Containers**     | Development environment | Reproducible PHP, Apache, and MySQL setup           |
 
 ---
 
